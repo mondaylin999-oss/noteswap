@@ -39,7 +39,7 @@ async function loadNotes() {
       <p class="excerpt">${escapeHtml(note.body.slice(0, 140))}${note.body.length > 140 ? "…" : ""}</p>
       <div class="tags">${note.tags.map((tag) => `<span class="tag">${escapeHtml(tag)}</span>`).join("")}</div>
     `;
-    btn.addEventListener("click", () => showNote(note.id));
+    btn.addEventListener("click", () => showNote(note.id, { reveal: true }));
     listEl.appendChild(btn);
   }
 }
@@ -59,7 +59,7 @@ function showEmptyDetail() {
   `;
 }
 
-async function showNote(id) {
+async function showNote(id, options = {}) {
   selectedId = id;
   const res = await fetch("/api/notes/" + id);
   const note = await res.json();
@@ -75,6 +75,15 @@ async function showNote(id) {
     <div class="tags">${note.tags.map((tag) => `<span class="tag">${escapeHtml(tag)}</span>`).join("")}</div>
   `;
   await loadNotes();
+  if (options.reveal) revealDetail();
+}
+
+function revealDetail() {
+  const rect = detailEl.getBoundingClientRect();
+  const titleInView = rect.top >= 0 && rect.top < window.innerHeight - 96;
+  if (!titleInView) {
+    detailEl.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 }
 
 formEl.addEventListener("submit", async (event) => {

@@ -174,7 +174,7 @@ input:focus, select:focus, textarea:focus {
   box-shadow: 0 0 0 4px rgba(31, 111, 98, 0.14);
 }
 
-textarea { resize: vertical; min-height: 120px; }
+textarea { resize: vertical; min-height: 96px; }
 
 .layout {
   display: grid;
@@ -290,8 +290,10 @@ textarea { resize: vertical; min-height: 120px; }
 .side {
   display: grid;
   gap: 16px;
-  position: sticky;
-  top: 16px;
+}
+
+.detail {
+  scroll-margin-top: 16px;
 }
 
 .detail.empty {
