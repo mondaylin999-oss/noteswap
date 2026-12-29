@@ -2104,7 +2104,7 @@ globalThis.__STATIC_SEED_FILES__ = {"/app/data/seed.json":"ewogICJub3RlcyI6IFsKI
   }
   async function dispatch({ method = "GET", url, headers = {}, body = "" }) {
     if (globalThis.__staticReady) await globalThis.__staticReady;
-    await Promise.all(registry.ready);
+    if (!globalThis.__staticServerImported) await Promise.all(registry.ready);
     const req = makeReq({ method, url, headers, bodyText: body });
     const res = makeRes();
     parseBody(req);
@@ -2732,6 +2732,43 @@ globalThis.__STATIC_SEED_FILES__ = {"/app/data/seed.json":"ewogICJub3RlcyI6IFsKI
     document.write(res.bodyText());
     document.close();
   }, true);
+  var imgDesc = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "src");
+  if (imgDesc && imgDesc.set) {
+    Object.defineProperty(HTMLImageElement.prototype, "src", {
+      configurable: true,
+      enumerable: imgDesc.enumerable,
+      get() {
+        return imgDesc.get.call(this);
+      },
+      set(v) {
+        const path2 = toLocalPath(String(v));
+        if (!path2) {
+          imgDesc.set.call(this, v);
+          return;
+        }
+        this.setAttribute("data-static-src", String(v));
+        runLocal("GET", path2, {}, "").then((res) => {
+          const type = res.headers["content-type"] || "application/octet-stream";
+          imgDesc.set.call(this, URL.createObjectURL(new Blob([res.bodyBytes()], { type })));
+        }).catch((e) => console.warn("static image failed", e));
+      }
+    });
+  }
+  var nativeSetAttribute = Element.prototype.setAttribute;
+  Element.prototype.setAttribute = function(name, value) {
+    if (this instanceof HTMLImageElement && String(name).toLowerCase() === "src") {
+      const path2 = toLocalPath(String(value));
+      if (path2) {
+        nativeSetAttribute.call(this, "data-static-src", String(value));
+        runLocal("GET", path2, {}, "").then((res) => {
+          const type = res.headers["content-type"] || "application/octet-stream";
+          nativeSetAttribute.call(this, "src", URL.createObjectURL(new Blob([res.bodyBytes()], { type })));
+        }).catch((e) => console.warn("static image failed", e));
+        return;
+      }
+    }
+    return nativeSetAttribute.call(this, name, value);
+  };
   function scan(root) {
     if (root.querySelectorAll) root.querySelectorAll("img[src]").forEach(fixImage);
     if (root.tagName === "IMG") fixImage(root);
@@ -2763,7 +2800,9 @@ globalThis.__STATIC_SEED_FILES__ = {"/app/data/seed.json":"ewogICJub3RlcyI6IFsKI
     try {
       await initSqlite();
       await Promise.resolve().then(() => __toESM(require_server()));
-      await new Promise((r) => setTimeout(r, 0));
+      globalThis.__staticServerImported = true;
+      bootResolve();
+      await Promise.all(registry.ready);
     } catch (e) {
       console.error("Static demo backend failed to start", e);
     } finally {
