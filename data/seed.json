@@ -1,0 +1,76 @@
+{
+  "notes": [
+    {
+      "id": "n1",
+      "title": "Linked lists: insert, delete, and dummy heads",
+      "course": "CS201",
+      "author": "Asha R.",
+      "date": "2026-12-02",
+      "tags": ["linked-list", "pointers", "exam"],
+      "body": "A dummy head node removes the special case for inserting at the front. For deletion, keep a previous pointer. Draw the four pointer updates before coding. Common bug: losing the rest of the list when you rewire next."
+    },
+    {
+      "id": "n2",
+      "title": "Stacks and queues from arrays vs linked lists",
+      "course": "CS201",
+      "author": "Ben K.",
+      "date": "2026-12-04",
+      "tags": ["stack", "queue", "complexity"],
+      "body": "Array stack: push/pop at the end, O(1) amortized. Circular buffer queue needs a count or a wasted slot to tell full from empty. Linked-list queue keeps head and tail. BFS uses a queue; DFS uses a stack."
+    },
+    {
+      "id": "n3",
+      "title": "Binary trees: traversals and BST search",
+      "course": "CS201",
+      "author": "Asha R.",
+      "date": "2026-12-09",
+      "tags": ["binary", "tree", "bst", "traversal"],
+      "body": "Inorder on a BST yields sorted keys. Preorder copies a tree. Postorder frees a tree. Search walks left when the key is smaller. Height of a skewed tree is n-1, so worst-case search is O(n)."
+    },
+    {
+      "id": "n4",
+      "title": "Chain rule and implicit differentiation",
+      "course": "MATH110",
+      "author": "Priya S.",
+      "date": "2026-12-03",
+      "tags": ["calculus", "chain-rule", "derivatives"],
+      "body": "d/dx f(g(x)) = f'(g(x)) * g'(x). For x^2 + y^2 = 25, differentiate both sides: 2x + 2y y' = 0, so y' = -x/y. Check the point (3,4): slope is -3/4."
+    },
+    {
+      "id": "n5",
+      "title": "Essay structure: claim, evidence, warrant",
+      "course": "ENG102",
+      "author": "Noah L.",
+      "date": "2026-12-01",
+      "tags": ["essay", "thesis", "writing"],
+      "body": "Open with a one-sentence claim. Each body paragraph needs a topic sentence, a quoted or paraphrased piece of evidence, and a warrant that ties the evidence back to the claim. Close by answering so-what, not by repeating the intro."
+    },
+    {
+      "id": "n6",
+      "title": "Cell membrane: fluid mosaic and transport",
+      "course": "BIO101",
+      "author": "Meera D.",
+      "date": "2026-12-06",
+      "tags": ["membrane", "osmosis", "transport"],
+      "body": "Phospholipid bilayer with embedded proteins. Small nonpolar molecules diffuse freely. Ions need channels. Active transport uses ATP against the gradient. In a hypotonic solution water enters the cell."
+    },
+    {
+      "id": "n7",
+      "title": "Industrial Revolution: factories and urban growth",
+      "course": "HIST150",
+      "author": "Jonah P.",
+      "date": "2026-12-08",
+      "tags": ["industry", "cities", "labour"],
+      "body": "Textile mills concentrated workers in towns. Coal and steam reduced dependence on river sites. Urban crowding raised disease risk. Reform acts and factory laws arrived after decades of labour organizing."
+    },
+    {
+      "id": "n8",
+      "title": "Newton's laws with free-body diagrams",
+      "course": "PHY120",
+      "author": "Priya S.",
+      "date": "2026-12-10",
+      "tags": ["newton", "forces", "diagrams"],
+      "body": "Draw every force before writing equations. First law: net force zero means constant velocity. Second law: F_net = ma along each axis. Third law pairs act on different objects, so they do not cancel on one free-body diagram."
+    }
+  ]
+}
