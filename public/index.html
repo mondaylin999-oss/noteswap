@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NoteSwap — lecture notes for classmates</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div>
+        <p class="kicker">Ignition prototype · January 2027 project window</p>
+        <h1>NoteSwap</h1>
+        <p class="lede">A searchable lecture-note board for classmates. Find a note, read it, or post one of your own.</p>
+      </div>
+      <button type="button" id="resetBtn" class="ghost">Reset demo data</button>
+    </header>
+
+    <section class="toolbar">
+      <label>
+        Search notes
+        <input id="search" type="search" placeholder="Try binary, thesis, or osmosis" />
+      </label>
+      <label>
+        Course
+        <select id="course">
+          <option value="">All courses</option>
+        </select>
+      </label>
+      <p id="count" class="count"></p>
+    </section>
+
+    <main class="layout">
+      <section>
+        <h2>Board</h2>
+        <div id="list" class="cards"></div>
+      </section>
+      <aside>
+        <article id="detail" class="detail empty">
+          <h2>Note</h2>
+          <p>Select a note to read the full text.</p>
+        </article>
+        <form id="noteForm" class="panel">
+          <h2>Post a note</h2>
+          <label>Title <input name="title" required maxlength="120" /></label>
+          <label>Course <input name="course" required maxlength="16" placeholder="CS201" /></label>
+          <label>Your name <input name="author" required maxlength="60" /></label>
+          <label>Tags <input name="tags" maxlength="80" placeholder="exam, trees" /></label>
+          <label>Note <textarea name="body" required rows="5" maxlength="2000"></textarea></label>
+          <button type="submit">Share with classmates</button>
+          <p id="formMsg" class="msg" role="status"></p>
+        </form>
+      </aside>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>
