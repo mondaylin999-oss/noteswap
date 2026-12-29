@@ -20,11 +20,10 @@ async function loadNotes() {
   listEl.innerHTML = "";
   if (selectedId && !data.notes.some((note) => note.id === selectedId)) {
     selectedId = null;
-    detailEl.classList.add("empty");
-    detailEl.innerHTML = `<h2>Note</h2><p>Select a note to read the full text.</p>`;
+    showEmptyDetail();
   }
   if (!data.notes.length) {
-    listEl.innerHTML = `<p class="empty">No notes match that search.</p>`;
+    listEl.innerHTML = `<p class="empty-board">No notes match that search.</p>`;
     return;
   }
   for (const note of data.notes) {
@@ -32,12 +31,15 @@ async function loadNotes() {
     btn.className = "card" + (note.id === selectedId ? " active" : "");
     btn.type = "button";
     btn.innerHTML = `
+      <div class="card-top">
+        <span class="course-chip">${escapeHtml(note.course)}</span>
+        <span class="meta">${escapeHtml(note.author)} · ${escapeHtml(note.date)}</span>
+      </div>
       <h3>${escapeHtml(note.title)}</h3>
-      <p class="meta">${escapeHtml(note.course)} · ${escapeHtml(note.author)} · ${escapeHtml(note.date)}</p>
-      <p>${escapeHtml(note.body.slice(0, 140))}${note.body.length > 140 ? "…" : ""}</p>
+      <p class="excerpt">${escapeHtml(note.body.slice(0, 140))}${note.body.length > 140 ? "…" : ""}</p>
       <div class="tags">${note.tags.map((tag) => `<span class="tag">${escapeHtml(tag)}</span>`).join("")}</div>
     `;
-    btn.addEventListener("click", () => showNote(note.id));
+    btn.addEventListener("click", () => showNote(note.id, { reveal: true }));
     listEl.appendChild(btn);
   }
 }
@@ -48,18 +50,40 @@ function fillCourses(courses) {
   courseEl.value = current;
 }
 
-async function showNote(id) {
+function showEmptyDetail() {
+  detailEl.classList.add("empty");
+  detailEl.innerHTML = `
+    <p class="eyebrow">Reading pane</p>
+    <h2>Note</h2>
+    <p>Select a note to read the full text.</p>
+  `;
+}
+
+async function showNote(id, options = {}) {
   selectedId = id;
   const res = await fetch("/api/notes/" + id);
   const note = await res.json();
   detailEl.classList.remove("empty");
   detailEl.innerHTML = `
+    <p class="eyebrow">Reading pane</p>
+    <div class="detail-top">
+      <span class="course-chip">${escapeHtml(note.course)}</span>
+      <span class="meta">${escapeHtml(note.author)} · ${escapeHtml(note.date)}</span>
+    </div>
     <h2>${escapeHtml(note.title)}</h2>
-    <p class="meta">${escapeHtml(note.course)} · ${escapeHtml(note.author)} · ${escapeHtml(note.date)}</p>
-    <p>${escapeHtml(note.body)}</p>
+    <p class="note-body">${escapeHtml(note.body)}</p>
     <div class="tags">${note.tags.map((tag) => `<span class="tag">${escapeHtml(tag)}</span>`).join("")}</div>
   `;
   await loadNotes();
+  if (options.reveal) revealDetail();
+}
+
+function revealDetail() {
+  const rect = detailEl.getBoundingClientRect();
+  const titleInView = rect.top >= 0 && rect.top < window.innerHeight - 96;
+  if (!titleInView) {
+    detailEl.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 }
 
 formEl.addEventListener("submit", async (event) => {
@@ -72,10 +96,12 @@ formEl.addEventListener("submit", async (event) => {
   });
   const data = await res.json();
   if (!res.ok) {
+    formMsg.className = "msg error";
     formMsg.textContent = data.error || "Could not save the note.";
     return;
   }
   formEl.reset();
+  formMsg.className = "msg success";
   formMsg.textContent = "Note posted to the board.";
   selectedId = data.id;
   await showNote(data.id);
@@ -84,8 +110,8 @@ formEl.addEventListener("submit", async (event) => {
 resetBtn.addEventListener("click", async () => {
   await fetch("/api/reset", { method: "POST" });
   selectedId = null;
-  detailEl.classList.add("empty");
-  detailEl.innerHTML = `<h2>Note</h2><p>Select a note to read the full text.</p>`;
+  showEmptyDetail();
+  formMsg.className = "msg";
   formMsg.textContent = "";
   await loadNotes();
 });
@@ -101,4 +127,11 @@ function escapeHtml(value) {
     .replaceAll('"', "&quot;");
 }
 
-loadNotes();
+async function boot() {
+  if (globalThis.__staticReady) {
+    await globalThis.__staticReady;
+  }
+  await loadNotes();
+}
+
+boot();
